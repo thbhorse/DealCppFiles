@@ -16,6 +16,7 @@
 #include <set>
 #include <cctype>
 #include <algorithm>
+#include <iconv.h>
 
 //(*InternalHeaders(DealCppFilesDialog)
 #include <wx/intl.h>
@@ -47,6 +48,8 @@ wxString wxbuildinfo(wxbuildinfoformat format)
 
     return wxbuild;
 }
+
+std::string convert_encoding(const std::string& input, const char* from_charset, const char* to_charset);
 
 //(*IdInit(DealCppFilesDialog)
 const wxWindowID DealCppFilesDialog::ID_STATICTEXT1 = wxNewId();
@@ -174,7 +177,7 @@ std::list<std::string> SplitParamsToList(const std::string& params) {
 int DealCppFile(const std::string& filepath, const wxString& oldFunc, const wxString& newFunc) {
     int lineNum = 0;
     int replaceCount = 0;
-    std::ofstream log("d:\\temp\\DealCppFiles.log", std::ios::app);
+    std::ofstream log("DealCppFiles.log", std::ios::app);
     std::string newFuncName;
     std::list<std::string> newFuncParams;
     {
@@ -353,20 +356,15 @@ bool ConvertFileToUTF8(const std::string& filepath) {
     std::string content((std::istreambuf_iterator<char>(fileIn)), std::istreambuf_iterator<char>());
     fileIn.close();
 
-    // GBK -> UTF-16
-    int wlen = MultiByteToWideChar(936, 0, content.data(), (int)content.size(), nullptr, 0);
-    if (wlen <= 0) return false;
-    std::wstring wcontent(wlen, 0);
-    MultiByteToWideChar(936, 0, content.data(), (int)content.size(), &wcontent[0], wlen);
-
-    // UTF-16 -> UTF-8
-    int u8len = WideCharToMultiByte(CP_UTF8, 0, wcontent.data(), wlen, nullptr, 0, nullptr, nullptr);
-    if (u8len <= 0) return false;
-    std::string utf8content(u8len, 0);
-    WideCharToMultiByte(CP_UTF8, 0, wcontent.data(), wlen, &utf8content[0], u8len, nullptr, nullptr);
+    std::string utf8content = convert_encoding(content, "WINDOWS-936", "UTF-8");
+    if(utf8content.length() == 0) 
+    {
+        std::cout << filepath.c_str() << std::endl;
+        return false;
+    }
 
     // 写回UTF-8编码
-    std::ofstream fileOut(filepath, std::ios::binary | std::ios::trunc);
+    std::ofstream fileOut(filepath, std::ios::binary | std::ios::trunc | std::ios::out);
     if (fileOut.is_open()) {
         // 可选：写入UTF-8 BOM
         // unsigned char bom[] = {0xEF, 0xBB, 0xBF};
@@ -410,17 +408,7 @@ bool ConvertFileToGBK(const std::string& filepath) {
     std::string content((std::istreambuf_iterator<char>(fileIn)), std::istreambuf_iterator<char>());
     fileIn.close();
 
-    // UTF-8 -> UTF-16
-    int wlen = MultiByteToWideChar(CP_UTF8, 0, content.data(), (int)content.size(), nullptr, 0);
-    if (wlen <= 0) return false;
-    std::wstring wcontent(wlen, 0);
-    MultiByteToWideChar(CP_UTF8, 0, content.data(), (int)content.size(), &wcontent[0], wlen);
-
-    // UTF-16 -> GBK
-    int gbklen = WideCharToMultiByte(936, 0, wcontent.data(), wlen, nullptr, 0, nullptr, nullptr);
-    if (gbklen <= 0) return false;
-    std::string gbkcontent(gbklen, 0);
-    WideCharToMultiByte(936, 0, wcontent.data(), wlen, &gbkcontent[0], gbklen, nullptr, nullptr);
+    std::string gbkcontent = convert_encoding(content, "UTF-8", "WINDOWS-936");
 
     // 写回GBK编码
     std::ofstream fileOut(filepath, std::ios::binary | std::ios::trunc);
@@ -594,7 +582,7 @@ int FormatCppFiles(const wxString& mypath, int& replaceCount) {
 int  FormatCppFile(const std::string& filepath) {
     int lineNum = 0;
     int replaceCount = 0;
-    std::ofstream log("d:\\temp\\DealCppFiles_Format.log", std::ios::app);
+    std::ofstream log("DealCppFiles_Format.log", std::ios::app);
     std::ifstream fileIn(filepath);
     if (!fileIn.is_open()) {
         return 0;
@@ -670,4 +658,46 @@ void DealCppFilesDialog::OnFormatClick(wxCommandEvent& event)
     int replaceCount = 0;
     int count = FormatCppFiles(mypath, replaceCount);
     StaticResult->SetLabel(wxString::Format("Processed %d cpp/h files, Replaced %d lines", count, replaceCount));
+}
+
+// Function to convert a string from a source encoding to a destination encoding
+std::string convert_encoding(const std::string& input, const char* from_charset, const char* to_charset) {
+    iconv_t cd = iconv_open(to_charset, from_charset);
+    if (cd == (iconv_t)-1) {
+        perror("iconv_open failed");
+        std::string temp;
+        return temp;
+        //throw std::runtime_error("iconv_open failed");
+    }
+
+    // Allocate output buffer (adjust size based on expected expansion)
+    size_t input_size = input.length();
+    // UTF-8 might need up to 4 bytes per input character if the source is single-byte
+    size_t output_size = input_size * 4 + 1; 
+    char* output_buffer = new char[output_size];
+    char* output_ptr = output_buffer;
+    size_t remaining_output_size = output_size;
+
+    // iconv uses char** for the input buffer pointer
+    char* input_ptr = const_cast<char*>(input.c_str());
+    size_t remaining_input_size = input_size;
+
+    size_t result = iconv(cd, &input_ptr, &remaining_input_size, &output_ptr, &remaining_output_size);
+    if (result == (size_t)-1) {
+        perror("iconv failed");
+        iconv_close(cd);
+        delete[] output_buffer;
+        std::string temp;
+        return temp;
+        //throw std::runtime_error("iconv failed");
+    }
+
+    // Null-terminate the output string
+    *output_ptr = '\0';
+
+    std::string output(output_buffer);
+    delete[] output_buffer;
+    iconv_close(cd);
+
+    return output;
 }
