@@ -21,6 +21,7 @@
 //(*InternalHeaders(DealCppFilesDialog)
 #include <wx/intl.h>
 #include <wx/string.h>
+#include <wx/dirdlg.h>
 //*)
 
 //helper functions
@@ -49,7 +50,8 @@ wxString wxbuildinfo(wxbuildinfoformat format)
     return wxbuild;
 }
 
-std::string convert_encoding(const std::string& input, const char* from_charset, const char* to_charset);
+bool convert_encoding(const std::string& input, std::string& outStr, const char* from_charset, const char* to_charset);
+bool ConvertFileToEncode(const std::string& filepath, const char *fromEncode, const char * toEncode);
 
 //(*IdInit(DealCppFilesDialog)
 const wxWindowID DealCppFilesDialog::ID_STATICTEXT1 = wxNewId();
@@ -68,6 +70,7 @@ const wxWindowID DealCppFilesDialog::ID_BUTTON4 = wxNewId();
 const wxWindowID DealCppFilesDialog::ID_BUTTON5 = wxNewId();
 const wxWindowID DealCppFilesDialog::ID_BUTTON6 = wxNewId();
 const wxWindowID DealCppFilesDialog::ID_BUTTON7 = wxNewId();
+const wxWindowID DealCppFilesDialog::ID_BUTTON8 = wxNewId();
 //*)
 
 BEGIN_EVENT_TABLE(DealCppFilesDialog,wxDialog)
@@ -78,28 +81,29 @@ END_EVENT_TABLE()
 DealCppFilesDialog::DealCppFilesDialog(wxWindow* parent,wxWindowID id)
 {
     //(*Initialize(DealCppFilesDialog)
-    Create(parent, wxID_ANY, _("DealCppFiles"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE, _T("wxID_ANY"));
+    Create(parent, wxID_ANY, _T("处理C++文件"), wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE, _T("wxID_ANY"));
     SetClientSize(wxSize(977,760));
-    StaticText1 = new wxStaticText(this, ID_STATICTEXT1, _("Path"), wxPoint(16,24), wxSize(56,25), 0, _T("ID_STATICTEXT1"));
+    StaticText1 = new wxStaticText(this, ID_STATICTEXT1, _T("路径"), wxPoint(16,24), wxSize(56,25), 0, _T("ID_STATICTEXT1"));
     TextPath = new wxTextCtrl(this, ID_TEXTCTRL1, wxEmptyString, wxPoint(80,16), wxSize(744,32), 0, wxDefaultValidator, _T("ID_TEXTCTRL1"));
-    StaticText2 = new wxStaticText(this, ID_STATICTEXT2, _("Old Function Name:"), wxPoint(16,56), wxDefaultSize, 0, _T("ID_STATICTEXT2"));
+    StaticText2 = new wxStaticText(this, ID_STATICTEXT2, _T("旧函数名:"), wxPoint(16,56), wxDefaultSize, 0, _T("ID_STATICTEXT2"));
     TextOldFunc = new wxTextCtrl(this, ID_TEXTCTRL2, wxEmptyString, wxPoint(232,56), wxSize(592,32), 0, wxDefaultValidator, _T("ID_TEXTCTRL2"));
-    StaticText3 = new wxStaticText(this, ID_STATICTEXT3, _("New Function Express:"), wxPoint(24,112), wxDefaultSize, 0, _T("ID_STATICTEXT3"));
+    StaticText3 = new wxStaticText(this, ID_STATICTEXT3, _T("新函数表达式:"), wxPoint(24,112), wxDefaultSize, 0, _T("ID_STATICTEXT3"));
     TextNewFunc = new wxTextCtrl(this, ID_TEXTCTRL3, wxEmptyString, wxPoint(232,112), wxSize(592,192), wxTE_MULTILINE, wxDefaultValidator, _T("ID_TEXTCTRL3"));
-    StaticText4 = new wxStaticText(this, ID_STATICTEXT4, _("Result:"), wxPoint(16,336), wxDefaultSize, 0, _T("ID_STATICTEXT4"));
+    StaticText4 = new wxStaticText(this, ID_STATICTEXT4, _T("结果:"), wxPoint(16,336), wxDefaultSize, 0, _T("ID_STATICTEXT4"));
     StaticResult = new wxStaticText(this, ID_STATICTEXT5, wxEmptyString, wxPoint(88,328), wxSize(848,104), wxBORDER_SIMPLE, _T("ID_STATICTEXT5"));
-    Button1 = new wxButton(this, ID_BUTTON1, _("Replace"), wxPoint(16,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON1"));
+    Button1 = new wxButton(this, ID_BUTTON1, _T("替换"), wxPoint(16,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON1"));
     Button1->SetToolTip(_("Start to replace old function with a new."));
-    Button2 = new wxButton(this, ID_BUTTON2, _("Quit"), wxPoint(688,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON2"));
-    Button3 = new wxButton(this, ID_BUTTON3, _("About"), wxPoint(816,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON3"));
+    Button2 = new wxButton(this, ID_BUTTON2, _T("退出"), wxPoint(688,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON2"));
+    Button3 = new wxButton(this, ID_BUTTON3, _T("关于"), wxPoint(816,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON3"));
     StaticText5 = new wxStaticText(this, ID_STATICTEXT6, _("example:\nOld Function Name:\t\t_llseek\nNew Function Express: \t\tSetFilePointer((HANDLE)%1,%2,0,%3)\n\t\t\t\tSetFilePointer(%1,%2,0,%3=0\?FILE_BEGIN)"), wxPoint(64,608), wxSize(872,128), 0, _T("ID_STATICTEXT6"));
     Button4 = new wxButton(this, ID_BUTTON4, _("->UTF8"), wxPoint(136,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON4"));
     Button4->SetToolTip(_("Convert all cpp file\'s encode to UTF-8"));
     Button5 = new wxButton(this, ID_BUTTON5, _("->GBK"), wxPoint(256,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON5"));
     Button5->SetToolTip(_("Convert all cpp file\'s encode to GBK"));
-    Button6 = new wxButton(this, ID_BUTTON6, _("FindCppInMakeFile"), wxPoint(376,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON6"));
+    Button6 = new wxButton(this, ID_BUTTON6, _T("从makefile中找到依赖文件"), wxPoint(376,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON6"));
     Button6->SetToolTip(_("Search the makefile file, list all dependents, and write to a file"));
-    Button7 = new wxButton(this, ID_BUTTON7, _("Format"), wxPoint(16,528), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON7"));
+    Button7 = new wxButton(this, ID_BUTTON7, _T("格式化"), wxPoint(16,528), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON7"));
+    Button8 = new wxButton(this, ID_BUTTON8, _T("浏览"), wxPoint(832,24), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON8"));
 
     Connect(ID_BUTTON1, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnStartClick);
     Connect(ID_BUTTON2, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnQuit);
@@ -108,6 +112,7 @@ DealCppFilesDialog::DealCppFilesDialog(wxWindow* parent,wxWindowID id)
     Connect(ID_BUTTON5, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnToGBKClick);
     Connect(ID_BUTTON6, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnSearchMakefileClick);
     Connect(ID_BUTTON7, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnFormatClick);
+    Connect(ID_BUTTON8, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnExploreClick);
     //*)
 }
 
@@ -324,6 +329,19 @@ int DealCppFile(const std::string& filepath, const wxString& oldFunc, const wxSt
                         }
                         newParamsStr += p;
                     }
+                    size_t perc = newFuncName.find('%');
+                    if(perc != std::string::npos) { // 处理函数名中的占位符
+                        int index = atoi(newFuncName.substr(perc + 1).c_str());
+                        if(index <= oldParamCount && index >= 1) {
+                            std::string oldParam = *std::next(oldParamList.begin(), index - 1);
+                            char key[10];
+                            sprintf(key, "%%%d", index);
+                            size_t keyPos = newFuncName.find(key);
+                            if(keyPos != std::string::npos) {
+                                newFuncName.replace(keyPos, strlen(key), oldParam);
+                            }
+                        }
+                    }
                     if(!notFit) {//对于条件判断不符合的行，不进行替换
                         std::string newFuncWithParams = newFuncName + "(" + newParamsStr + ")";
                         line.replace(pos, param_end - pos + 1, newFuncWithParams);
@@ -348,34 +366,6 @@ int DealCppFile(const std::string& filepath, const wxString& oldFunc, const wxSt
     return replaceCount;
 }
 
-// 将文件内容转为UTF-8编码并覆盖原文件
-bool ConvertFileToUTF8(const std::string& filepath) {
-    // 读取原文件内容（假设原编码为GBK）
-    std::ifstream fileIn(filepath, std::ios::binary);
-    if (!fileIn.is_open()) return false;
-    std::string content((std::istreambuf_iterator<char>(fileIn)), std::istreambuf_iterator<char>());
-    fileIn.close();
-
-    std::string utf8content = convert_encoding(content, "WINDOWS-936", "UTF-8");
-    if(utf8content.length() == 0) 
-    {
-        std::cout << filepath.c_str() << std::endl;
-        return false;
-    }
-
-    // 写回UTF-8编码
-    std::ofstream fileOut(filepath, std::ios::binary | std::ios::trunc | std::ios::out);
-    if (fileOut.is_open()) {
-        // 可选：写入UTF-8 BOM
-        // unsigned char bom[] = {0xEF, 0xBB, 0xBF};
-        // fileOut.write((char*)bom, 3);
-        fileOut.write(utf8content.data(), utf8content.size());
-        fileOut.close();
-        return true;
-    }
-    return false;
-}
-
 // 遍历目录下所有.cpp/.h文件并转为UTF-8
 int ConvertAllFilesToUTF8(const wxString& mypath) {
     int count = 0;
@@ -384,7 +374,7 @@ int ConvertAllFilesToUTF8(const wxString& mypath) {
         std::string ext = entry.path().extension().string();
         std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
         if (entry.is_regular_file() && (ext == ".cpp" || ext == ".h")) {
-            if(ConvertFileToUTF8(entry.path().string())) {
+            if(ConvertFileToEncode(entry.path().string(), "WINDOWS-936", "UTF-8")) {
                 count++;
             }
         }
@@ -400,20 +390,30 @@ void DealCppFilesDialog::OnToUTF8Click(wxCommandEvent& event)
     StaticResult->SetLabel(wxString::Format("%d files converted to UTF-8.", count));
 }
 
-// 将文件内容从UTF-8转为GBK编码并覆盖原文件（C++17实现，使用WinAPI）
-bool ConvertFileToGBK(const std::string& filepath) {
+bool ConvertFileToEncode(const std::string& filepath, const char *fromEncode, const char * toEncode) {
     // 读取原文件内容（假设原编码为UTF-8）
-    std::ifstream fileIn(filepath, std::ios::binary);
+    std::ifstream fileIn(filepath);
     if (!fileIn.is_open()) return false;
-    std::string content((std::istreambuf_iterator<char>(fileIn)), std::istreambuf_iterator<char>());
+    std::vector<std::string> lines;
+    std::string line;
+    std::string gbk;
+    int lineNum = 0;
+    while(std::getline(fileIn, line)) {
+        lineNum++;
+        if(convert_encoding(line, gbk, fromEncode, toEncode))
+            lines.push_back(gbk);
+        else {
+            std::cout << filepath.c_str() << ": " << lineNum << ": " << line.c_str() << std::endl;
+            lines.push_back(line);
+        }
+    }
     fileIn.close();
 
-    std::string gbkcontent = convert_encoding(content, "UTF-8", "WINDOWS-936");
-
     // 写回GBK编码
-    std::ofstream fileOut(filepath, std::ios::binary | std::ios::trunc);
+    std::ofstream fileOut(filepath, std::ios::trunc);
     if (fileOut.is_open()) {
-        fileOut.write(gbkcontent.data(), gbkcontent.size());
+        for(auto& line: lines)
+            fileOut << line.c_str() << std::endl;
         fileOut.close();
         return true;
     }
@@ -428,7 +428,7 @@ int ConvertAllFilesToGBK(const wxString& mypath) {
         std::string ext = entry.path().extension().string();
         std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
         if (entry.is_regular_file() && (ext == ".cpp" || ext == ".h")) {
-            if(ConvertFileToGBK(entry.path().string())) {
+            if(ConvertFileToEncode(entry.path().string(), "UTF-8", "WINDOWS-936")) {
                 count++;
             }
         }
@@ -661,12 +661,12 @@ void DealCppFilesDialog::OnFormatClick(wxCommandEvent& event)
 }
 
 // Function to convert a string from a source encoding to a destination encoding
-std::string convert_encoding(const std::string& input, const char* from_charset, const char* to_charset) {
+bool convert_encoding(const std::string& input, std::string& outStr, const char* from_charset, const char* to_charset) {
+    outStr = "";
     iconv_t cd = iconv_open(to_charset, from_charset);
     if (cd == (iconv_t)-1) {
         perror("iconv_open failed");
-        std::string temp;
-        return temp;
+        return false;
         //throw std::runtime_error("iconv_open failed");
     }
 
@@ -687,17 +687,27 @@ std::string convert_encoding(const std::string& input, const char* from_charset,
         perror("iconv failed");
         iconv_close(cd);
         delete[] output_buffer;
-        std::string temp;
-        return temp;
+        return false;
         //throw std::runtime_error("iconv failed");
     }
 
     // Null-terminate the output string
     *output_ptr = '\0';
 
-    std::string output(output_buffer);
+    outStr = output_buffer;
     delete[] output_buffer;
     iconv_close(cd);
 
-    return output;
+    return true;
+}
+
+
+void DealCppFilesDialog::OnExploreClick(wxCommandEvent& event)
+{
+    wxDirDialog dialog(this, L"请选择一个文件夹");
+    if (dialog.ShowModal() == wxID_OK)
+    {
+        wxString dirPath = dialog.GetPath();
+        TextPath->SetValue(dirPath);
+    }
 }
