@@ -20,6 +20,7 @@
 //(*InternalHeaders(DealCppFilesDialog)
 #include <wx/intl.h>
 #include <wx/string.h>
+#include <wx/dirdlg.h>
 //*)
 
 //helper functions
@@ -49,22 +50,23 @@ wxString wxbuildinfo(wxbuildinfoformat format)
 }
 
 //(*IdInit(DealCppFilesDialog)
-const wxWindowID DealCppFilesDialog::ID_STATICTEXT1 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_TEXTCTRL1 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_STATICTEXT2 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_TEXTCTRL2 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_STATICTEXT3 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_TEXTCTRL3 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_STATICTEXT4 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_STATICTEXT5 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_BUTTON1 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_BUTTON2 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_BUTTON3 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_STATICTEXT6 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_BUTTON4 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_BUTTON5 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_BUTTON6 = wxNewId();
-const wxWindowID DealCppFilesDialog::ID_BUTTON7 = wxNewId();
+const long DealCppFilesDialog::ID_STATICTEXT1 = wxNewId();
+const long DealCppFilesDialog::ID_TEXTCTRL1 = wxNewId();
+const long DealCppFilesDialog::ID_STATICTEXT2 = wxNewId();
+const long DealCppFilesDialog::ID_TEXTCTRL2 = wxNewId();
+const long DealCppFilesDialog::ID_STATICTEXT3 = wxNewId();
+const long DealCppFilesDialog::ID_TEXTCTRL3 = wxNewId();
+const long DealCppFilesDialog::ID_STATICTEXT4 = wxNewId();
+const long DealCppFilesDialog::ID_STATICTEXT5 = wxNewId();
+const long DealCppFilesDialog::ID_BUTTON1 = wxNewId();
+const long DealCppFilesDialog::ID_BUTTON2 = wxNewId();
+const long DealCppFilesDialog::ID_BUTTON3 = wxNewId();
+const long DealCppFilesDialog::ID_STATICTEXT6 = wxNewId();
+const long DealCppFilesDialog::ID_BUTTON4 = wxNewId();
+const long DealCppFilesDialog::ID_BUTTON5 = wxNewId();
+const long DealCppFilesDialog::ID_BUTTON6 = wxNewId();
+const long DealCppFilesDialog::ID_BUTTON7 = wxNewId();
+const long DealCppFilesDialog::ID_BUTTON8 = wxNewId();
 //*)
 
 BEGIN_EVENT_TABLE(DealCppFilesDialog,wxDialog)
@@ -89,7 +91,7 @@ DealCppFilesDialog::DealCppFilesDialog(wxWindow* parent,wxWindowID id)
     Button1->SetToolTip(_("Start to replace old function with a new."));
     Button2 = new wxButton(this, ID_BUTTON2, _("Quit"), wxPoint(688,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON2"));
     Button3 = new wxButton(this, ID_BUTTON3, _("About"), wxPoint(816,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON3"));
-    StaticText5 = new wxStaticText(this, ID_STATICTEXT6, _("example:\nOld Function Name:\t\t_llseek\nNew Function Express: \t\tSetFilePointer((HANDLE)%1,%2,0,%3)\n\t\t\t\tSetFilePointer(%1,%2,0,%3=0\?FILE_BEGIN)"), wxPoint(64,608), wxSize(872,128), 0, _T("ID_STATICTEXT6"));
+    StaticText5 = new wxStaticText(this, ID_STATICTEXT6, _("example:\nOld Function Name:\t\t\t\t_llseek\nNew Function Express: \t\t\t\tSetFilePointer((HANDLE)%1,%2,0,%3)\n\t\t\t\tSetFilePointer(%1,%2,0,%3=0\?FILE_BEGIN)"), wxPoint(64,608), wxSize(872,128), 0, _T("ID_STATICTEXT6"));
     Button4 = new wxButton(this, ID_BUTTON4, _("->UTF8"), wxPoint(136,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON4"));
     Button4->SetToolTip(_("Convert all cpp file\'s encode to UTF-8"));
     Button5 = new wxButton(this, ID_BUTTON5, _("->GBK"), wxPoint(256,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON5"));
@@ -97,14 +99,16 @@ DealCppFilesDialog::DealCppFilesDialog(wxWindow* parent,wxWindowID id)
     Button6 = new wxButton(this, ID_BUTTON6, _("FindCppInMakeFile"), wxPoint(376,480), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON6"));
     Button6->SetToolTip(_("Search the makefile file, list all dependents, and write to a file"));
     Button7 = new wxButton(this, ID_BUTTON7, _("Format"), wxPoint(16,528), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON7"));
+    Button8 = new wxButton(this, ID_BUTTON8, _("Explore"), wxPoint(832,24), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON8"));
 
-    Connect(ID_BUTTON1, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnStartClick);
-    Connect(ID_BUTTON2, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnQuit);
-    Connect(ID_BUTTON3, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnAbout);
-    Connect(ID_BUTTON4, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnToUTF8Click);
-    Connect(ID_BUTTON5, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnToGBKClick);
-    Connect(ID_BUTTON6, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnSearchMakefileClick);
-    Connect(ID_BUTTON7, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnFormatClick);
+    Connect(ID_BUTTON1,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&DealCppFilesDialog::OnStartClick);
+    Connect(ID_BUTTON2,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&DealCppFilesDialog::OnQuit);
+    Connect(ID_BUTTON3,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&DealCppFilesDialog::OnAbout);
+    Connect(ID_BUTTON4,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&DealCppFilesDialog::OnToUTF8Click);
+    Connect(ID_BUTTON5,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&DealCppFilesDialog::OnToGBKClick);
+    Connect(ID_BUTTON6,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&DealCppFilesDialog::OnSearchMakefileClick);
+    Connect(ID_BUTTON7,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&DealCppFilesDialog::OnFormatClick);
+    Connect(ID_BUTTON8,wxEVT_COMMAND_BUTTON_CLICKED,(wxObjectEventFunction)&DealCppFilesDialog::OnExploreClick);
     //*)
 }
 
@@ -320,6 +324,19 @@ int DealCppFile(const std::string& filepath, const wxString& oldFunc, const wxSt
                             newParamsStr += ", ";
                         }
                         newParamsStr += p;
+                    }
+                    size_t perc = newFuncName.find('%');
+                    if(perc != std::string::npos) { // 处理函数名中的占位符
+                        int index = atoi(newFuncName.substr(perc + 1).c_str());
+                        if(index <= oldParamCount && index >= 1) {
+                            std::string oldParam = *std::next(oldParamList.begin(), index - 1);
+                            char key[10];
+                            sprintf(key, "%%%d", index);
+                            size_t keyPos = newFuncName.find(key);
+                            if(keyPos != std::string::npos) {
+                                newFuncName.replace(keyPos, strlen(key), oldParam);
+                            }
+                        }
                     }
                     if(!notFit) {//对于条件判断不符合的行，不进行替换
                         std::string newFuncWithParams = newFuncName + "(" + newParamsStr + ")";
@@ -670,4 +687,14 @@ void DealCppFilesDialog::OnFormatClick(wxCommandEvent& event)
     int replaceCount = 0;
     int count = FormatCppFiles(mypath, replaceCount);
     StaticResult->SetLabel(wxString::Format("Processed %d cpp/h files, Replaced %d lines", count, replaceCount));
+}
+
+void DealCppFilesDialog::OnExploreClick(wxCommandEvent& event)
+{
+    wxDirDialog dialog(this, L"请选择一个文件夹");
+    if (dialog.ShowModal() == wxID_OK)
+    {
+        wxString dirPath = dialog.GetPath();
+        TextPath->SetValue(dirPath);
+    }
 }

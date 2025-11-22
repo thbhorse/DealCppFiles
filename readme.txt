@@ -12,3 +12,12 @@ CreateFile(%1, %2=GENERIC_WRITE? GENERIC_WRITE|GENERIC_READ, %3, %4, %5, %6, %7)
 
 WriteFile(fh, 0, 0, &written, 0)
 SetEndOfFile(%2=0?%1)
+
+ReadFile(fh, array, size, &DwReaded, 0)
+%1.read(%2, %3)
+fh.read(array, size)
+
+关于正则表达式
+(partten), 中括号，表明捕获或不捕获
+[]表明选中其中的一个字符
+{}只能含数字，表达可以出现多少次

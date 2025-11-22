@@ -84,5 +84,10 @@
 			<pos>16,528</pos>
 			<handler function="OnFormatClick" entry="EVT_BUTTON" />
 		</object>
+		<object class="wxButton" name="ID_BUTTON8" variable="Button8" member="yes">
+			<label>Explore</label>
+			<pos>832,24</pos>
+			<handler function="OnExploreClick" entry="EVT_BUTTON" />
+		</object>
 	</object>
 </wxsmith>

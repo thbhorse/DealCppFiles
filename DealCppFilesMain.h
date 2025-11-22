@@ -34,25 +34,27 @@ class DealCppFilesDialog: public wxDialog
         void OnToGBKClick(wxCommandEvent& event);
         void OnSearchMakefileClick(wxCommandEvent& event);
         void OnFormatClick(wxCommandEvent& event);
+        void OnExploreClick(wxCommandEvent& event);
         //*)
 
         //(*Identifiers(DealCppFilesDialog)
-        static const wxWindowID ID_STATICTEXT1;
-        static const wxWindowID ID_TEXTCTRL1;
-        static const wxWindowID ID_STATICTEXT2;
-        static const wxWindowID ID_TEXTCTRL2;
-        static const wxWindowID ID_STATICTEXT3;
-        static const wxWindowID ID_TEXTCTRL3;
-        static const wxWindowID ID_STATICTEXT4;
-        static const wxWindowID ID_STATICTEXT5;
-        static const wxWindowID ID_BUTTON1;
-        static const wxWindowID ID_BUTTON2;
-        static const wxWindowID ID_BUTTON3;
-        static const wxWindowID ID_STATICTEXT6;
-        static const wxWindowID ID_BUTTON4;
-        static const wxWindowID ID_BUTTON5;
-        static const wxWindowID ID_BUTTON6;
-        static const wxWindowID ID_BUTTON7;
+        static const long ID_STATICTEXT1;
+        static const long ID_TEXTCTRL1;
+        static const long ID_STATICTEXT2;
+        static const long ID_TEXTCTRL2;
+        static const long ID_STATICTEXT3;
+        static const long ID_TEXTCTRL3;
+        static const long ID_STATICTEXT4;
+        static const long ID_STATICTEXT5;
+        static const long ID_BUTTON1;
+        static const long ID_BUTTON2;
+        static const long ID_BUTTON3;
+        static const long ID_STATICTEXT6;
+        static const long ID_BUTTON4;
+        static const long ID_BUTTON5;
+        static const long ID_BUTTON6;
+        static const long ID_BUTTON7;
+        static const long ID_BUTTON8;
         //*)
 
         //(*Declarations(DealCppFilesDialog)
@@ -63,6 +65,7 @@ class DealCppFilesDialog: public wxDialog
         wxButton* Button5;
         wxButton* Button6;
         wxButton* Button7;
+        wxButton* Button8;
         wxStaticText* StaticResult;
         wxStaticText* StaticText1;
         wxStaticText* StaticText2;
