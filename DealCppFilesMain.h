@@ -35,6 +35,7 @@ class DealCppFilesDialog: public wxDialog
         void OnSearchMakefileClick(wxCommandEvent& event);
         void OnFormatClick(wxCommandEvent& event);
         void OnExploreClick(wxCommandEvent& event);
+        void OnDealRcFile(wxCommandEvent& event);
         //*)
 
         //(*Identifiers(DealCppFilesDialog)
@@ -55,6 +56,7 @@ class DealCppFilesDialog: public wxDialog
         static const wxWindowID ID_BUTTON6;
         static const wxWindowID ID_BUTTON7;
         static const wxWindowID ID_BUTTON8;
+        static const wxWindowID ID_BUTTON9;
         //*)
 
         //(*Declarations(DealCppFilesDialog)
@@ -66,6 +68,7 @@ class DealCppFilesDialog: public wxDialog
         wxButton* Button6;
         wxButton* Button7;
         wxButton* Button8;
+        wxButton* Button9;
         wxStaticText* StaticResult;
         wxStaticText* StaticText1;
         wxStaticText* StaticText2;

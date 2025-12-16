@@ -71,6 +71,7 @@ const wxWindowID DealCppFilesDialog::ID_BUTTON5 = wxNewId();
 const wxWindowID DealCppFilesDialog::ID_BUTTON6 = wxNewId();
 const wxWindowID DealCppFilesDialog::ID_BUTTON7 = wxNewId();
 const wxWindowID DealCppFilesDialog::ID_BUTTON8 = wxNewId();
+const wxWindowID DealCppFilesDialog::ID_BUTTON9 = wxNewId();
 //*)
 
 BEGIN_EVENT_TABLE(DealCppFilesDialog,wxDialog)
@@ -104,6 +105,7 @@ DealCppFilesDialog::DealCppFilesDialog(wxWindow* parent,wxWindowID id)
     Button6->SetToolTip(_("Search the makefile file, list all dependents, and write to a file"));
     Button7 = new wxButton(this, ID_BUTTON7, _T("格式化"), wxPoint(16,528), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON7"));
     Button8 = new wxButton(this, ID_BUTTON8, _T("浏览"), wxPoint(832,24), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON8"));
+    Button9 = new wxButton(this, ID_BUTTON9, _T("处理RC文件"), wxPoint(136,528), wxDefaultSize, 0, wxDefaultValidator, _T("ID_BUTTON9"));
 
     Connect(ID_BUTTON1, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnStartClick);
     Connect(ID_BUTTON2, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnQuit);
@@ -113,6 +115,7 @@ DealCppFilesDialog::DealCppFilesDialog(wxWindow* parent,wxWindowID id)
     Connect(ID_BUTTON6, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnSearchMakefileClick);
     Connect(ID_BUTTON7, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnFormatClick);
     Connect(ID_BUTTON8, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnExploreClick);
+    Connect(ID_BUTTON9, wxEVT_COMMAND_BUTTON_CLICKED, (wxObjectEventFunction)&DealCppFilesDialog::OnDealRcFile);
     //*)
 }
 
@@ -710,4 +713,78 @@ void DealCppFilesDialog::OnExploreClick(wxCommandEvent& event)
         wxString dirPath = dialog.GetPath();
         TextPath->SetValue(dirPath);
     }
+}
+
+void DealCppFilesDialog::OnDealRcFile(wxCommandEvent& event)
+{
+    namespace fs = std::filesystem;
+    std::vector<std::string> rcfiles;
+    wxString mypath = TextPath->GetValue();
+    for (const auto& entry : fs::directory_iterator(mypath.ToStdWstring())) {
+        std::string ext = entry.path().extension().string();
+        std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower); // 转为小写
+        if (entry.is_regular_file() && (ext == ".rc")) {
+            rcfiles.push_back(entry.path().string());
+        }
+    }
+    std::map<std::string, std::string> resIds;
+    for(auto& file:rcfiles)
+    {
+        std::cout << file << std::endl;
+        std::ifstream fileIn(file);
+        std::string line;
+        while(std::getline(fileIn, line))
+        {
+            std::stringstream ss(line);
+            std::string word;
+            std::vector<std::string> words;
+            while(std::getline(ss, word, ' '))
+                words.push_back(word);
+            if(words.size() == 3 && (words[1] == "BITMAP" || words[1] == "ICON" || words[1] == "CURSOR"))
+            {
+                resIds.insert({words[0], words[2]});
+            }
+        }
+    }
+    int fileCount = 0, totalLines = 0;
+    for (const auto& entry : fs::directory_iterator(mypath.ToStdWstring())) {
+        std::string ext = entry.path().extension().string();
+        std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower); // 转为小写
+        if (entry.is_regular_file() && (ext == ".cpp")) {
+            std::ifstream fileIn(entry.path().string());
+            std::string line;
+            std::vector<std::string> lines;
+            int count = 0;
+            while(std::getline(fileIn, line))
+            {
+                for(auto& key: resIds)
+                {
+                    std::regex exp("\"" + key.first + "\"");
+                    std::smatch match;
+                    if(std::regex_search(line, match, exp))
+                    {
+                        size_t pos = match.position(0);
+                        size_t len = key.first.length() + 2;
+                        line.replace(pos, len, key.second);
+                        std::cout << line << std::endl;
+                        count++;
+                        totalLines++;
+                        break;
+                    }
+                }
+                lines.push_back(line);
+            }
+            fileIn.close();  
+            if(count > 0)
+            {
+                std::ofstream fileOut(entry.path().string(), std::ios::trunc);
+                for (const auto& l : lines) {
+                    fileOut << l << std::endl;
+                }
+                fileOut.close();
+                fileCount++;
+            }
+        }
+    }
+    StaticResult->SetLabel(wxString::Format(L"修改了 %d 个文件，%d 行", fileCount, totalLines));
 }
